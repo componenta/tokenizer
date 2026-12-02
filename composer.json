@@ -4,6 +4,7 @@
     "type": "library",
     "license": "MIT",
     "require": {
+        "ext-tokenizer": "*",
         "php": "^8.4"
     },
     "autoload": {
