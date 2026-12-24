@@ -178,10 +178,10 @@ final readonly class Tokenizer implements TokenizerInterface
                 continue;
             }
 
-            // PHP permits reserved keywords as single-segment namespace names.
-            // Without TOKEN_PARSE these are still emitted as keyword tokens.
+            // Without TOKEN_PARSE a single-segment namespace can be a keyword
+            // token. PHP keywords use only ASCII letters and underscores.
             if ($namespace !== '' || ($id !== T_STRING && $id !== T_NAME_QUALIFIED
-                && preg_match('/\A[A-Za-z_\x80-\xff][A-Za-z0-9_\x80-\xff]*\z/', $text) !== 1)
+                && strspn($text, 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz_') !== strlen($text))
             ) {
                 return null;
             }

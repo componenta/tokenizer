@@ -16,6 +16,7 @@ final class ClassInfo
      * A fresh reflector for this declaration. May trigger autoloading.
      * Reflectors are mutable; no instance is shared with later property reads.
      *
+     * @var ReflectionClass<object>|ReflectionEnum<\UnitEnum>
      * @throws \ReflectionException If the declaration cannot be resolved or its kind has changed
      */
     public ReflectionClass|ReflectionEnum $reflector {
@@ -95,12 +96,16 @@ final class ClassInfo
     }
 
     /**
+     * @return ReflectionClass<object>|ReflectionEnum<\UnitEnum>
      * @throws \ReflectionException If the declaration cannot be resolved or its kind has changed
      */
     private function createReflector(): ReflectionClass|ReflectionEnum
     {
         $reflection = match ($this->type) {
+            // Reflection must resolve the name itself, including absent or stale declarations.
+            // @phpstan-ignore argument.type (ReflectionEnum validates the requested enum at runtime.)
             DeclarationType::Enum_ => new ReflectionEnum($this->fullyQualifiedName),
+            // @phpstan-ignore argument.type (A lexical name need not exist in the current process.)
             default => new ReflectionClass($this->fullyQualifiedName),
         };
 

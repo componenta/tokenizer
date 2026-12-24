@@ -19,7 +19,7 @@
     },
     "minimum-stability": "stable",
     "require-dev": {
-        "pestphp/pest": "^4.0"
+        "pestphp/pest": "^4.0 || ^5.5"
     },
     "scripts": {
         "test": "pest"
@@ -28,6 +28,12 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "1.0.x-dev",
+            "dev-dev": "1.0.x-dev"
         }
     }
 }

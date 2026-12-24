@@ -20,6 +20,24 @@ it('discovers declarations in valid single-segment keyword namespaces', function
     ))->toBe([$namespace . '\\Example']);
 })->with(['readonly', 'class', 'namespace', 'match', 'interface', 'final', '__CLASS__', 'enum']);
 
+it('preserves keyword namespaces when PCRE cannot match', function (): void {
+    $source = '<?php namespace First; class A {} namespace class; final class B {}';
+    token_get_all($source, TOKEN_PARSE);
+
+    $limit = ini_set('pcre.backtrack_limit', '0');
+    try {
+        $classes = (new Tokenizer())->parse($source, TokenizerInterface::SEARCH_CLASSES);
+    } finally {
+        if ($limit !== false) {
+            ini_set('pcre.backtrack_limit', $limit);
+        }
+    }
+
+    expect($limit)->not->toBeFalse()
+        ->and(array_column($classes, 'fullyQualifiedName'))->toBe(['First\A', 'class\B'])
+        ->and($classes[1]->isFinal)->toBeTrue();
+});
+
 it('preserves bracketed keyword namespaces and contextual member names', function (): void {
     $source = <<<'PHP'
     <?php
