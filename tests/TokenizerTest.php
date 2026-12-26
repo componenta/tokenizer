@@ -189,7 +189,7 @@ it('does not leak readonly from property promotion', function () {
 
 // --- Search modes ---
 
-it('filters declarations by search mode', function (int $mode, int $expectedCount) {
+it('filters ordered declaration names and kinds by search mode', function (int $mode, array $expected) {
     $code = <<<'PHP'
     <?php
     class C {}
@@ -200,15 +200,24 @@ it('filters declarations by search mode', function (int $mode, int $expectedCoun
 
     $result = $this->tokenizer->parse($code, $mode);
 
-    expect($result)->toHaveCount($expectedCount);
+    expect(array_map(static fn ($declaration): array => [$declaration->name, $declaration->type], $result))
+        ->toBe($expected);
 })->with([
-    'classes only' => [TokenizerInterface::SEARCH_CLASSES, 1],
-    'interfaces only' => [TokenizerInterface::SEARCH_INTERFACES, 1],
-    'traits only' => [TokenizerInterface::SEARCH_TRAITS, 1],
-    'enums only' => [TokenizerInterface::SEARCH_ENUMS, 1],
-    'all' => [TokenizerInterface::SEARCH_ALL, 4],
-    'classes and interfaces' => [TokenizerInterface::SEARCH_CLASSES | TokenizerInterface::SEARCH_INTERFACES, 2],
-    'all except enums' => [TokenizerInterface::SEARCH_ALL & ~TokenizerInterface::SEARCH_ENUMS, 3],
+    'no declarations' => [0, []],
+    'classes only' => [TokenizerInterface::SEARCH_CLASSES, [['C', DeclarationType::Class_]]],
+    'interfaces only' => [TokenizerInterface::SEARCH_INTERFACES, [['I', DeclarationType::Interface_]]],
+    'traits only' => [TokenizerInterface::SEARCH_TRAITS, [['T', DeclarationType::Trait_]]],
+    'enums only' => [TokenizerInterface::SEARCH_ENUMS, [['E', DeclarationType::Enum_]]],
+    'all' => [TokenizerInterface::SEARCH_ALL, [
+        ['C', DeclarationType::Class_], ['I', DeclarationType::Interface_],
+        ['T', DeclarationType::Trait_], ['E', DeclarationType::Enum_],
+    ]],
+    'classes and interfaces' => [TokenizerInterface::SEARCH_CLASSES | TokenizerInterface::SEARCH_INTERFACES, [
+        ['C', DeclarationType::Class_], ['I', DeclarationType::Interface_],
+    ]],
+    'all except enums' => [TokenizerInterface::SEARCH_ALL & ~TokenizerInterface::SEARCH_ENUMS, [
+        ['C', DeclarationType::Class_], ['I', DeclarationType::Interface_], ['T', DeclarationType::Trait_],
+    ]],
 ]);
 
 // --- Anonymous classes ---
